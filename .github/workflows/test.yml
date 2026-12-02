@@ -1,0 +1,17 @@
+name: Test
+on: [push, pull_request]
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e '.[dev]'
+      - run: python -m pytest -q
+      - run: python scripts/make_demo_data.py
+      - run: python -m tiger_fg.train --config configs/smoke.yaml --max-steps 2
+      - run: python -m tiger_fg.evaluate --checkpoint outputs/smoke/last.pt --queries data/demo/queries.jsonl --gallery data/demo/gallery.jsonl --data-root data/demo --num-threads 1
+      - run: python scripts/check_release.py

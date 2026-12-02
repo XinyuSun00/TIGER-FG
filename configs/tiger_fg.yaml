@@ -1,0 +1,49 @@
+model:
+  backbone: pretrained
+  vision_model: facebook/dinov3-vitb16-pretrain-lvd1689m
+  text_model: OFA-Sys/chinese-clip-vit-base-patch16
+  image_size: 224
+  max_length: 64
+  embed_dim: 256
+  num_queries: 8
+  num_heads: 8
+  num_layers: 2
+  dropout: 0.1
+  pool_temperature: 0.07
+  slot_weight: 0.5
+
+data:
+  root: data
+  train_file: data/train.jsonl
+
+training:
+  stage: retrieval
+  init_checkpoint: outputs/alignment/last.pt
+  output_dir: outputs/tiger_fg
+  device: auto
+  precision: bfloat16
+  seed: 42
+  epochs: 10
+  batch_size: 256  # Per process; choose according to available memory.
+  num_workers: 4
+  lr: 2.0e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  grad_clip_norm: 5.0
+  mosaic_ratio: 0.5
+  hard_negatives: 1
+  temperature: 0.07
+  distill_temperature: 0.07
+  roi_size: 5
+  hard_weight: 0.1
+  loss_weights:
+    q2i: 1.0
+    v2t: 0.5
+    i2v: 0.1
+    srd: 1.0
+    sdd: 1.0
+
+teacher:
+  checkpoint: checkpoints/retrieval_teacher.safetensors
+  projection_dim: 128
+  hidden_dim: 2048

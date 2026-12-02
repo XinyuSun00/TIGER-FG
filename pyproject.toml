@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tiger-fg"
+version = "0.1.0"
+description = "Text-guided implicit fine-grained grounding for image-to-multimodal retrieval"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.6,<3", "torchvision>=0.21,<1", "transformers>=4.56,<5", "numpy>=1.24,<3", "Pillow>=10,<13", "PyYAML>=6,<7", "safetensors>=0.4", "huggingface-hub>=0.34,<1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+
+[project.scripts]
+tiger-train = "tiger_fg.train:main"
+tiger-evaluate = "tiger_fg.evaluate:main"
+tiger-retrieve = "tiger_fg.retrieve:main"
+
+[tool.setuptools.packages.find]
+include = ["tiger_fg*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
